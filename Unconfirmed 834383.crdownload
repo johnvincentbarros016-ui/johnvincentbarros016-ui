@@ -1,0 +1,53 @@
+(function(){
+  document.documentElement.classList.add("js");
+  var rv=document.querySelectorAll(".project,.skills>div,.facts,.timeline li,.about>div,.doc");
+  rv.forEach(function(e){e.classList.add("reveal")});
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});rv.forEach(function(e){io.observe(e)})}else{rv.forEach(function(e){e.classList.add("in")})}
+  
+
+  document.querySelectorAll(".skills ul").forEach(function(ul,i){
+    var w=document.createElement("div");w.className="marquee";ul.parentNode.insertBefore(w,ul);w.appendChild(ul);
+    var base=Array.prototype.slice.call(ul.children);
+    for(var k=0;k<5;k++){base.forEach(function(li){var c=li.cloneNode(true);c.setAttribute("aria-hidden","true");ul.appendChild(c)})}
+    ul.style.setProperty("--dur",(28+i*4)+"s");
+  });
+
+  var bar=document.getElementById("bar"),tt=document.getElementById("totop");
+  function sc(){var h=document.documentElement.scrollHeight-innerHeight;bar.style.transform="scaleX("+(h>0?scrollY/h:0)+")";tt.classList.toggle("show",scrollY>600)}
+  addEventListener("scroll",sc,{passive:true});sc();
+  document.querySelectorAll(".projects,.skills,.timeline").forEach(function(g){Array.prototype.forEach.call(g.children,function(c,i){c.style.setProperty("--d",(i*.08)+"s")})});
+  var links=document.querySelectorAll("nav ul a");
+  if("IntersectionObserver" in window){var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-45% 0px -50% 0px"});document.querySelectorAll("section[id]").forEach(function(x){so.observe(x)})}
+  var fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(fine){
+    var card=document.querySelector(".idcard");
+    card.classList.add("tilt");
+    card.addEventListener("pointermove",function(e){var r=card.getBoundingClientRect();card.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*14+"deg");card.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*14+"deg")});
+    card.addEventListener("pointerleave",function(){card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg")});
+    document.querySelectorAll(".project,.skills>div").forEach(function(c){c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")})});
+  }
+
+  if(fine){document.querySelectorAll(".project").forEach(function(c){
+    c.addEventListener("pointerenter",function(){c.classList.add("tilting")});
+    c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*12+"deg");c.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*12+"deg")});
+    c.addEventListener("pointerleave",function(){c.classList.remove("tilting")});
+  })}
+  document.querySelectorAll(".filters button").forEach(function(b){b.addEventListener("click",function(){setTimeout(function(){document.querySelectorAll(".project").forEach(function(c,i){c.classList.remove("pop");if(!c.hidden){void c.offsetWidth;c.style.animationDelay=(i*.07)+"s";c.classList.add("pop")}})},0)})});
+  setTimeout(function(){document.querySelectorAll(".project").forEach(function(c){c.addEventListener("animationend",function(e){if(e.animationName==="pop"){c.classList.remove("pop");c.style.animationDelay=""}})})},0);
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function isDark(){
+    var t=root.getAttribute('data-theme');
+    return t? t==='dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function label(){btn.textContent=isDark()?'Light mode':'Dark mode'}
+  label();
+  btn.addEventListener('click',function(){root.setAttribute('data-theme',isDark()?'light':'dark');label()});
+
+  var fb=document.querySelectorAll('.filters button'), cards=document.querySelectorAll('.project');
+  fb.forEach(function(b){
+    b.addEventListener('click',function(){
+      fb.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      cards.forEach(function(c){c.hidden = b.dataset.f!=='all' && c.dataset.c!==b.dataset.f});
+    });
+  });
+})();
